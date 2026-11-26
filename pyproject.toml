@@ -10,10 +10,12 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "blobfile>=3.3.0",
+    "httpx>=0.28.1",
     "inspect-ai>=0.3.292",
     "numpy>=2.5.4",
     "openai>=3.46.0",
     "pandas>=3.1.1",
+    "tqdm>=4.70.1",
 ]
 
 [build-system]
