@@ -227,3 +227,7 @@ __marimo__/
 # Downloaded datasets and Inspect eval logs
 data/
 logs/
+
+# Per-sample experiment results contain HealthBench text, which should not be published
+experiments/*/verdicts.jsonl
+experiments/*/run.eval

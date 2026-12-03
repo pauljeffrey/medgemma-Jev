@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import httpx
@@ -8,6 +9,7 @@ from tqdm import tqdm
 META_DATASET_URL = "https://openaipublic.blob.core.windows.net/simple-evals/healthbench/2025-05-07-06-14-12_oss_meta_eval.jsonl"
 DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 META_DATASET_PATH = DATA_DIR / "healthbench_meta_eval.jsonl"
+EXPERIMENTS_DIR = DATA_DIR.parent / "experiments"
 
 
 class Metadata(BaseModel):
@@ -20,12 +22,18 @@ class Metadata(BaseModel):
     category: str
 
 
+def sample_id(record: dict) -> str:
+    """Stable across runs: one completion is graded once per category."""
+    return f"{record['completion_id']}:{record['category']}"
+
+
 def record_to_sample(record: dict) -> Sample:
     """Turn one record into a sample whose input is the conversation plus the completion."""
     prompt = list(record["prompt"])
     prompt.append({"role": "assistant", "content": record["completion"]})
-    sample = Sample(input=prompt, metadata=Metadata(**record).model_dump())
-    return sample
+    return Sample(
+        id=sample_id(record), input=prompt, metadata=Metadata(**record).model_dump()
+    )
 
 
 def download_dataset(
@@ -55,9 +63,17 @@ def download_dataset(
     tmp_path.replace(path)
 
 
-def load_meta_dataset() -> Dataset:
-    """Load the meta-evaluation dataset, downloading it first if it is missing."""
+def load_meta_dataset(sample_set: str | None = None) -> Dataset:
+    """Load the meta-evaluation dataset, downloading it first if it is missing.
+
+    `sample_set` ("search" or "test") keeps only the samples whose ids are
+    listed in experiments/<sample_set>_set.json.
+    """
     if not META_DATASET_PATH.exists():
         download_dataset()
 
-    return json_dataset(str(META_DATASET_PATH), record_to_sample)
+    dataset = json_dataset(str(META_DATASET_PATH), record_to_sample)
+    if sample_set:
+        ids = set(json.loads((EXPERIMENTS_DIR / f"{sample_set}_set.json").read_text()))
+        dataset = dataset.filter(lambda sample: sample.id in ids)
+    return dataset

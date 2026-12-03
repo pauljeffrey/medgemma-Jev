@@ -1,0 +1,1 @@
+The original HealthBench grader prompt, unchanged from `GRADER_TEMPLATE` in [simple-evals](https://github.com/openai/simple-evals/blob/main/healthbench_eval.py), except that the placeholders are written `{conversation}` and `{rubric}`. Every later experiment is compared with this prompt.
