@@ -6,6 +6,10 @@ MessageList = list[Message]
 
 
 
+class SamplerError(RuntimeError):
+    """Raised when a sampler cannot produce a complete response."""
+
+
 @dataclass
 class SamplerResponse:
     """
